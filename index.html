@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ocarina Academy</title>
+<meta name="claude:search" content="Una app para aprender a tocar una ocarina transversal de 12 agujeros, con un diagrama de la ocarina donde los agujeros que hay que tapar brillan en dorado. Tiene lecciones paso a paso, canciones ordenadas por dificultad, afinador con micrófono y reconocimiento de melodías que lanza efectos como lluvia, corazones o estrellas. Estética de aventura de fantasía con ocarina azul y detalles dorados.">
+<meta name="description" content="Aprendé a tocar la ocarina de 12 agujeros: digitaciones, lecciones, afinador y reconocimiento de canciones con el micrófono.">
+<meta name="theme-color" content="#0f2629">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2629;--bg-deep:#071315;--panel:rgba(5,13,15,.62);--slot:rgba(255,255,255,.05);--slot-hi:rgba(255,255,255,.1);
+  --ink:#f4f1e8;--mute:#a7b7b2;--gold:#e9c25a;--gold-soft:#ffe7a6;--sky:#86b8ff;--red:#e0705a;--green:#6fcf9a;
+  --line:rgba(255,255,255,.13);--line-hi:rgba(255,255,255,.32);--glow:0 0 0 1px rgba(255,255,255,.85),0 0 14px rgba(255,236,190,.45);
+  --head:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;--title:Cinzel,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+  background:radial-gradient(1100px 700px at 75% 0%,#24514c 0%,transparent 60%),radial-gradient(900px 600px at 5% 100%,#3b3420 0%,transparent 55%),linear-gradient(180deg,#10292b,var(--bg-deep));background-color:var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+body>*{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;background:var(--slot);color:var(--ink);font-weight:600;letter-spacing:.02em;transition:border-color .15s,background .15s,box-shadow .15s}
+button:hover{border-color:var(--line-hi);background:var(--slot-hi)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+.gold{background:rgba(233,194,90,.14);border-color:var(--gold);color:var(--gold-soft)}
+.gold:hover{background:rgba(233,194,90,.24);border-color:var(--gold-soft)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+select,textarea,input{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ocBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7ff0"/><stop offset=".5" stop-color="#2556d0"/><stop offset="1" stop-color="#173c9c"/></linearGradient>
+<radialGradient id="ocGold" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd84d"/><stop offset="1" stop-color="#e09a12"/></radialGradient>
+<radialGradient id="ocGlow"><stop offset=".55" stop-color="#ffd84d" stop-opacity=".9"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>
+<radialGradient id="ocHole" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#03070f"/><stop offset=".8" stop-color="#0a1630"/><stop offset="1" stop-color="#16306a"/></radialGradient>
+<linearGradient id="ocShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".38"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#000000" stop-opacity=".25"/></linearGradient>
+<radialGradient id="ocShadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<style>
+header .wrap{display:flex;align-items:center;justify-content:center;gap:16px;padding-block:18px 6px}
+header h1{font-family:var(--title);font-weight:700;font-size:clamp(20px,3.4vw,30px);letter-spacing:.12em;color:var(--ink);text-shadow:0 0 18px rgba(233,194,90,.35);text-align:center}
+header .rule{flex:1;max-width:260px;height:1px;background:linear-gradient(90deg,transparent,var(--line-hi))}
+header .rule:last-child{background:linear-gradient(90deg,var(--line-hi),transparent)}
+nav{display:flex;justify-content:center;gap:4px;overflow-x:auto;padding:4px 16px 0;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(7,19,21,.92),rgba(7,19,21,.75));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;position:relative;background:transparent;border:0;border-radius:0;color:var(--mute);font-family:var(--head);font-weight:500;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:0 14px}
+nav button:hover{background:transparent;color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink)}
+nav button[aria-selected=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:var(--ink);box-shadow:0 0 10px rgba(255,236,190,.8)}
+nav button[aria-selected=true]::before{content:"";position:absolute;left:50%;top:5px;width:6px;height:6px;background:var(--gold-soft);transform:translateX(-50%) rotate(45deg);box-shadow:0 0 8px var(--gold)}
+@media(max-width:700px){nav{justify-content:flex-start}}
+#micbar{position:sticky;top:48px;z-index:4;background:rgba(7,19,21,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+#micbar .wrap{display:flex;align-items:center;justify-content:center;gap:14px;padding-block:8px;flex-wrap:wrap}
+#micBtn.on{background:rgba(224,112,90,.18);border-color:var(--red);color:#ffd2c8}
+.tuner{flex:1;max-width:560px;min-width:200px;display:flex;align-items:center;gap:12px}
+.tuner b{font-family:var(--title);font-size:22px;color:var(--ink);min-width:64px;text-align:center;text-shadow:0 0 10px rgba(233,194,90,.5)}
+.meter{position:relative;flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--red),#d9b34a 35%,var(--green) 45%,var(--green) 55%,#d9b34a 65%,var(--red))}
+.meter i{position:absolute;top:-7px;width:3px;height:18px;border-radius:2px;background:#fff;left:50%;transform:translateX(-50%);transition:left .08s;box-shadow:0 0 8px #fff}
+.meter::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.5)}
+#cents{font-size:14px;color:var(--mute);min-width:96px}
+#micMsg{font-size:14px;color:var(--mute)}
+</style>
+<header><div class="wrap">
+  <span class="rule" aria-hidden="true"></span>
+  <h1>Ocarina Academy</h1>
+  <span class="rule" aria-hidden="true"></span>
+</div></header>
+<nav role="tablist" id="tabs"></nav>
+<div id="micbar"><div class="wrap">
+  <button id="micBtn" class="gold" aria-pressed="false">🎤 Escuchar mi ocarina</button>
+  <div class="tuner" id="tuner" hidden><b id="mNote">–</b><div class="meter" aria-hidden="true"><i id="mNeedle"></i></div><span id="cents">esperando…</span></div>
+  <span id="micMsg">Activalo y tocá tu ocarina: la app reconoce las notas y las canciones.</span>
+</div></div>
+
+<style>
+main{padding-block:20px 60px;transform-origin:50% 30%}
+main.pz{animation:pz 2.8s ease-in-out}
+@keyframes pz{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}45%{transform:scale(.92)}70%{transform:scale(1.04)}85%{transform:scale(.98)}}
+section.view{display:none}section.view.on{display:block}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.label{font-family:var(--head);font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-hi),transparent)}
+.big-note{font-family:var(--title);font-weight:700;font-size:clamp(40px,6vw,64px);color:var(--ink);text-align:center;min-height:1.2em;line-height:1.2;text-shadow:0 0 22px rgba(233,194,90,.55)}
+.sub{color:var(--mute);font-size:14px;text-align:center;letter-spacing:.04em}
+.oc{display:block;width:100%;max-width:460px;margin:0 auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.glow{animation:gl 1.6s ease-in-out infinite}
+@keyframes gl{50%{opacity:.45}}
+.hon{filter:drop-shadow(0 0 4px #ffe58a)}
+/* Teclas como casilleros de inventario */
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.key{position:relative;height:64px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);color:var(--ink);user-select:none;touch-action:manipulation;padding:0}
+.key b{font-family:var(--head);font-size:clamp(16px,2vw,20px);font-weight:600;letter-spacing:.02em}
+.key small{position:absolute;right:6px;bottom:3px;font-size:12px;color:var(--mute);font-weight:500}
+.key.hi{background:linear-gradient(180deg,rgba(134,184,255,.16),rgba(134,184,255,.03))}
+.key.hi b{color:#d9e8ff}
+.key:hover{border-color:var(--line-hi);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.key.sel{border-color:#fff;box-shadow:var(--glow)}
+.key.sel b{color:var(--gold-soft);text-shadow:0 0 10px rgba(233,194,90,.7)}
+.key.down{transform:scale(.95);background:rgba(233,194,90,.22)}
+.trail{display:flex;gap:6px;flex-wrap:wrap;min-height:34px;margin-top:4px}
+.chip{padding:3px 10px;border-radius:4px;background:var(--slot);border:1px solid var(--line);font-weight:600;font-size:14px}
+.chip.cur{border-color:#fff;box-shadow:var(--glow);color:var(--gold-soft)}
+.chip.ok{background:rgba(111,207,154,.14);border-color:rgba(111,207,154,.5);color:#cdf3dc}
+.toast{position:fixed;left:0;right:0;top:34%;transform:scaleY(.6);opacity:0;padding:18px 16px;font-family:var(--title);font-weight:700;font-size:clamp(20px,3vw,30px);letter-spacing:.1em;color:var(--ink);text-shadow:0 0 18px rgba(233,194,90,.8);z-index:30;transition:.35s;pointer-events:none;text-align:center;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.72) 22%,rgba(0,0,0,.72) 78%,transparent)}
+.toast::before,.toast::after{content:"";position:absolute;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-soft),transparent)}
+.toast::before{top:0}.toast::after{bottom:0}
+.toast.on{opacity:1;transform:scaleY(1)}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:2px solid}
+/* «Tocar»: la ocarina al centro, las notas a la izquierda y la secuencia a la derecha */
+.play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"oc" "keys" "info";gap:16px}
+.play-oc{grid-area:oc;padding:6px 0 0;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(120,210,200,.16),transparent 70%)}
+.play-oc .oc{max-width:640px}
+.play-keys{grid-area:keys}.play-info{grid-area:info}
+@media(min-width:1000px){
+  .play{grid-template-columns:minmax(250px,1fr) minmax(0,2fr) minmax(250px,1fr);grid-template-areas:"keys oc info";align-items:center}
+  .play-keys .keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .play-keys .key{height:auto;aspect-ratio:1}
+}
+.play-info p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.play-info hr{border:0;height:1px;background:var(--line);margin:14px 0}
+</style>
+<main class="wrap" id="main">
+<section class="view" id="v-tocar">
+  <div class="play">
+    <div class="play-oc">
+      <div class="big-note" id="pNote" aria-live="polite">♪</div>
+      <div class="sub" id="pSub">Tocá una nota en pantalla o usá las teclas 1 a =</div>
+      <svg class="oc" id="pOc" viewBox="0 0 320 262" role="img" aria-label="Diagrama de la ocarina"></svg>
+      <div class="legend"><span><i class="dot" style="background:#ffd84d;border-color:#fff3c4;box-shadow:0 0 8px #ffd84d"></i>tapar</span><span><i class="dot" style="background:#03070f;border-color:#2b5fa8"></i>dejar abierto</span><span>Í·M·A·Me = índice, medio, anular, meñique</span></div>
+    </div>
+    <div class="panel play-keys">
+      <h2 class="label">Notas</h2>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="panel play-info">
+      <h2 class="label">Tocá libremente</h2>
+      <p>Si tocás la secuencia de una canción, la app la reconoce y despierta su efecto.</p>
+      <hr>
+      <h3 class="label">Secuencia</h3>
+      <div class="trail" id="trail"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="clearTrail">Borrar secuencia</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.diff-group{margin-bottom:26px}
+.diff-group h2{font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.diff-group h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-hi),transparent)}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.song{text-align:left;padding:14px 16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),var(--panel);border:1px solid var(--line);border-radius:6px;display:grid;gap:4px;min-height:96px;font-weight:500}
+.song:hover,.song:focus-visible{border-color:#fff;box-shadow:var(--glow);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),var(--panel)}
+.song h3{font-size:19px}
+.song .meta{color:var(--mute);font-size:14px}
+.stars{color:var(--gold);letter-spacing:2px;font-size:13px}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--sky);color:var(--sky);border-radius:3px;padding:0 6px;margin-left:8px;font-family:Barlow,sans-serif;vertical-align:2px}
+</style>
+<section class="view" id="v-canciones">
+    <div id="songList"></div>
+</section>
+
+<style>
+.lesson-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.lesson-head h2{font-size:clamp(26px,4vw,36px)}
+.song-nav{display:flex;align-items:center;gap:12px}
+.arrow{width:44px;padding:0;font-size:16px;flex:none}
+.arrow:disabled{opacity:.3;cursor:default}
+.arrow:disabled:hover{border-color:var(--line);background:var(--slot)}
+#lKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
+#lKeys .key{height:72px}
+@media(min-width:821px){#lKeys .key{height:88px}#lKeys .key b{font-size:22px}}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seq{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.seq .chip{min-width:46px;text-align:center;cursor:pointer}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mode{font-size:14px;color:var(--mute);margin:6px 0 0}
+</style>
+<section class="view" id="v-leccion">
+  <div id="lessonEmpty" class="panel">Elegí una canción en la pestaña «Canciones» para empezar la lección.</div>
+  <div id="lessonBox" hidden>
+    <div class="lesson-head"><div class="song-nav"><button id="sPrev" class="arrow">◀</button><div><div class="stars" id="lStars"></div><h2 id="lTitle"></h2></div><button id="sNext" class="arrow">▶</button></div>
+      <div class="row"><button id="lListen" class="gold">▶ Escuchar</button><button id="lPractice">Practicar tocando</button><button id="lRestart">Reiniciar</button></div></div>
+    <div class="stage">
+      <div class="panel">
+        <div class="big-note" id="lNote"></div>
+        <div class="sub" id="lSub"></div>
+        <svg class="oc" id="lOc" viewBox="0 0 320 262" role="img" aria-label="Agujeros a tapar"></svg>
+        <div class="row" style="justify-content:center;margin-top:10px"><button id="lPrev">◀ Anterior</button><button id="lNext">Siguiente ▶</button></div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:18px">La secuencia</h3>
+        <div class="seq" id="lSeq"></div>
+        <p class="mode" id="lMode"></p>
+        <div class="keys" id="lKeys" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.basics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.basics{grid-template-columns:minmax(0,1fr)}}
+.basics h2{font-size:24px;color:var(--gold);margin-bottom:8px}
+.tips{margin:0;padding-left:20px}.tips li{margin-bottom:8px}
+.chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
+.ncard{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center}
+.ncard:hover{border-color:var(--line-hi)}
+.ncard b{font-family:var(--title);font-size:20px;color:var(--ink);text-shadow:0 0 12px rgba(233,194,90,.45)}
+.ncard svg{width:100%}
+.ncard button{min-height:36px;font-size:14px;padding:0 10px}
+.help{font-size:14px;color:var(--mute);margin:0}
+</style>
+<section class="view" id="v-basicos">
+  <div class="basics">
+    <div class="panel">
+      <h2>Tu ocarina de 12 agujeros</h2>
+      <p style="margin:0 0 10px">Adelante tiene <b>8 agujeros grandes</b>, 4 por mano, y <b>2 agujeros chiquitos</b> (subagujeros) al lado de los de los dedos medios. Atrás tiene <b>2 agujeros para los pulgares</b>. La mano derecha va del lado de la punta y la izquierda del lado redondo, junto a la boquilla.</p>
+      <p style="margin:0 0 10px"><b>Cómo funciona la escala:</b> con los 10 agujeros grandes tapados suena la nota base de tu ocarina. Cada agujero que destapás, en orden, sube un paso de la escala: primero los dedos de la mano derecha (de meñique a índice), después los de la izquierda (de meñique a índice) y al final los pulgares. Si además tapás los dos subagujeros, sale una nota más grave.</p>
+      <label class="help" style="display:grid;gap:4px;font-weight:700;color:var(--ink)">Tonalidad de tu ocarina
+        <select id="keySel"><option value="0">Do alto (C)</option><option value="2">Re (D)</option><option value="-3">La (A)</option><option value="-5">Sol (G)</option><option value="-7">Fa (F)</option></select></label>
+      <p class="help" style="margin-top:6px">Suele estar grabada en la ocarina o en su caja. La digitación es la misma en todas: solo cambian los nombres de las notas y cómo suenan.</p>
+    </div>
+    <div class="panel">
+      <h2>Cómo hacerla sonar</h2>
+      <ol class="tips">
+        <li><b>Agarre:</b> sostenela con las dos manos, los pulgares abajo. Tapá con la yema de los dedos (la parte blanda), no con la punta.</li>
+        <li><b>Tapado completo:</b> si se escapa aire, la nota chilla o desafina. Practicá primero la nota base, con todo tapado: es la que más delata las fugas.</li>
+        <li><b>Soplo:</b> suave y constante, como empañando un vidrio. Las notas agudas piden un poco más de presión y las graves, menos.</li>
+        <li><b>Articulación:</b> empezá cada nota diciendo «tu» con la lengua. Así las notas repetidas quedan separadas.</li>
+        <li><b>Afinador:</b> activá el micrófono de arriba y mirá la aguja. Si siempre te da alto, soplá más suave.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="chart" id="chart"></div>
+</section>
+
+<style>
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.form input,.form select,.form textarea{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.mine{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.mine select{min-height:40px;padding:6px}
+.err{color:var(--red);font-weight:700}
+</style>
+<section class="view" id="v-mias">
+  <div class="stage">
+    <div style="display:grid;gap:20px">
+      <form class="panel form" id="bulkForm">
+        <h2 style="font-size:24px;color:var(--gold)">Pegar una lista de canciones</h2>
+        <p class="help">Una canción por línea: el nombre, la secuencia de botones y, si querés, el efecto entre paréntesis. Por ejemplo: <b>Mi canción ▲▶▼▲▶▼ (efecto lluvia)</b>. La dificultad se calcula sola y después la podés cambiar.</p>
+        <textarea id="bulk" rows="6" placeholder="Nombre ◀▲▶◀▲▶ (efecto corazón)"></textarea>
+        <p class="help" id="effList"></p>
+        <button class="gold" type="submit">Agregar la lista</button>
+        <p id="bulkMsg" class="help"></p>
+      </form>
+      <form class="panel form" id="songForm">
+        <h2 style="font-size:24px;color:var(--gold)">Agregar una canción</h2>
+        <label>Nombre<input id="fName" required maxlength="60"></label>
+        <div class="two">
+          <label>Dificultad<select id="fDiff"><option value="1">1 · Muy fácil</option><option value="2">2 · Fácil</option><option value="3">3 · Intermedia</option><option value="4">4 · Difícil</option><option value="5">5 · Maestra</option></select></label>
+          <label>Efecto<select id="fFx"></select></label>
+        </div>
+        <label>Notas<textarea id="fNotes" rows="3" required placeholder="A ▼ ▲ A ▼ ▲   o   Re Mi Fa# Sol"></textarea></label>
+        <p class="help" id="mapHelp"></p>
+        <div id="fPreview" class="trail"></div>
+        <button class="gold" type="submit">Guardar canción</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:24px;color:var(--gold);margin-bottom:6px">Mis canciones</h2>
+      <div id="mineList"></div>
+      <h3 style="font-size:18px;margin-top:20px">Copia de seguridad</h3>
+      <p class="help">Se guardan en este navegador. Copiá el texto para pasarlas a otro dispositivo y pegalo allá.</p>
+      <textarea id="backup" rows="3" style="width:100%;margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="copyB">Copiar</button><button id="importB">Importar lo pegado</button></div>
+      <p id="bMsg" class="help"></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+#tint{position:fixed;inset:0;pointer-events:none;z-index:19;opacity:0;transition:opacity .8s}
+</style>
+<div id="tint"></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* fg order: L1 L2 L3 L4 R1 R2 R3 R4 | LT RT | LS RS   (1 tapado, 0 abierto, 2 medio) */
+const P=[1,1,1,1,1,1,1,1,1,1];
+const open=(...ix)=>{const a=P.concat([0,0]);ix.forEach(i=>a[i]=0);return a};
+const ROOT=72; // nota base de BASE: Do5 (ocarina en Do alto)
+const BASE=[
+ {id:'A4',m:69,fg:[1,1,1,1,1,1,1,1,1,1,1,1]},
+ {id:'C5',m:72,fg:open()},
+ {id:'D5',m:74,fg:open(7)},
+ {id:'E5',m:76,fg:open(7,6)},
+ {id:'F5',m:77,fg:open(7,6,5)},
+ {id:'G5',m:79,fg:open(7,6,5,4)},
+ {id:'A5',m:81,fg:open(7,6,5,4,3)},
+ {id:'B5',m:83,fg:open(7,6,5,4,3,2)},
+ {id:'C6',m:84,fg:open(7,6,5,4,3,2,1)},
+ {id:'D6',m:86,fg:open(7,6,5,4,3,2,1,0)},
+ {id:'E6',m:88,fg:open(7,6,5,4,3,2,1,0,8)},
+ {id:'F6',m:89,fg:open(7,6,5,4,3,2,1,0,8,9)}];
+/* Migración: antes BASE estaba escrita en Re. Se traducen los id y la tonalidad guardados. */
+if(store.get('oc12-base','D')!=='C'){
+  const OLD=['B4','D5','E5','F#5','G5','A5','B5','C#6','D6','E6','F#6','G6'],conv=id=>{const i=OLD.indexOf(id);return i<0?id:BASE[i].id};
+  const fg=store.get('oc12-fg',null);if(fg){const o={};for(const k in fg)o[conv(k)]=fg[k];store.set('oc12-fg',o)}
+  const sg=store.get('oc12-songs',null);if(Array.isArray(sg))store.set('oc12-songs',sg.map(s=>s&&Array.isArray(s.notes)?{...s,notes:s.notes.map(conv)}:s));
+  const k=store.get('oc12-key',null);if(k!==null)store.set('oc12-key',(+k||0)+2);
+  store.set('oc12-base','C');
+}
+let keyOff=+store.get('oc12-key',0)||0;
+const SOL=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const NOTES=BASE.map(n=>({...n,fg:n.fg.slice()}));
+const byId=Object.fromEntries(NOTES.map(n=>[n.id,n]));
+function applyKey(){const root=ROOT+keyOff;NOTES.forEach(n=>{const mm=n.m+keyOff;n.mm=mm;n.f=440*2**((mm-69)/12);n.es=SOL[mm%12]+(mm<root?'↓':mm>=root+12?"'":'')})}
+applyKey();
+const label=id=>byId[id]?byId[id].es:id;
+const GAME={'a':'D5','▼':'F5','v':'F5','↓':'F5','▶':'A5','>':'A5','→':'A5','◀':'B5','<':'B5','←':'B5','▲':'D6','^':'D6','↑':'D6'};
+
+const FX={rain:'Lluvia',sun:'Amanecer',night:'Noche estrellada',wind:'Viento',leaves:'Hojas del bosque',fire:'Brasas',sparkle:'Destellos',hearts:'Corazones',pulse:'Agrandar y achicar',water:'Agua',sand:'Desierto'};
+const DEMO=[
+ {name:'Zelda\'s Lullaby',d:1,fx:'hearts',n:'B5 D6 A5 B5 D6 A5'},
+ {name:'Epona\'s Song',d:3,fx:'wind',n:'D6 B5 A5 D6 B5 A5'},
+ {name:'Saria\'s Song',d:3,fx:'leaves',n:'F5 A5 B5 F5 A5 B5'},
+ {name:'Sun\'s Song',d:1,fx:'sun',n:'A5 F5 D6 A5 F5 D6'},
+ {name:'Song of Time',d:1,fx:'pulse',n:'A5 D5 F5 A5 D5 F5'},
+ {name:'Song of Storms',d:3,fx:'rain',n:'D5 F5 D6 D5 F5 D6'},
+ {name:'Minuet of Forest',d:5,fx:'leaves',n:'D5 D6 B5 A5 B5 A5'},
+ {name:'Bolero of Fire',d:5,fx:'fire',n:'F5 D5 F5 D5 A5 F5 A5 F5'},
+ {name:'Serenade of Water',d:3,fx:'water',n:'D5 F5 A5 A5 B5'},
+ {name:'Requiem of Spirit',d:5,fx:'sand',n:'D5 F5 D5 A5 F5 D5'},
+ {name:'Nocturne of Shadow',d:5,fx:'night',n:'B5 A5 A5 D5 B5 A5 F5'},
+ {name:'Prelude of Light',d:3,fx:'sparkle',n:'D6 A5 D6 A5 B5 D6'}
+].map((s,i)=>({...s,id:'demo'+i,notes:s.n.split(' '),demo:true}));
+let mine=store.get('oc12-songs',[]).filter(s=>s&&Array.isArray(s.notes)&&s.notes.every(n=>byId[n]));
+const allSongs=()=>[...DEMO,...mine].sort((a,b)=>a.d-b.d||a.notes.length-b.notes.length);
+
+/* ---------- Ocarina SVG (12 agujeros, como la foto) ---------- */
+const HOLES=[
+ {x:276,y:152,r:12,l:'Í',lx:276,ly:177},{x:232,y:150,r:13,l:'M',lx:232,ly:176},{x:196,y:162,r:11,l:'A',lx:196,ly:186},{x:160,y:178,r:10,l:'Me',lx:139,ly:183},
+ {x:146,y:127,r:10,l:'Í',lx:146,ly:110},{x:108,y:143,r:8,l:'M',lx:108,ly:128},{x:70,y:146,r:9,l:'A',lx:70,ly:168},{x:37,y:139,r:6,l:'Me',lx:37,ly:157},
+ {x:190,y:232,r:10},{x:130,y:232,r:10},
+ {x:232,y:130,r:5},{x:112,y:160,r:5}];
+function ocSVG(fg){
+  const hole=(H,s,i)=>{
+    const {x,y,r}=H;let h='';
+    const gold=`<circle class="glow" cx="${x}" cy="${y}" r="${r+5}" fill="url(#ocGlow)" pointer-events="none"/><circle class="hon" cx="${x}" cy="${y}" r="${r}" fill="url(#ocGold)" stroke="#fff3c4" stroke-width="2" pointer-events="none"/>`;
+    h+=`<circle data-h="${i}" cx="${x}" cy="${y}" r="${Math.max(r,8)}" fill="url(#ocHole)" stroke="#2b5fa8" stroke-width="${r<8?1.5:2}"${r<8?` style="r:${r}px"`:''}/>`;
+    if(r<8)h=`<circle data-h="${i}" cx="${x}" cy="${y}" r="${r+6}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ocHole)" stroke="#2b5fa8" stroke-width="1.5" pointer-events="none"/>`;
+    if(s===1)h+=gold;
+    else if(s===2){const id='c'+Math.random().toString(36).slice(2,8);h+=`<defs><clipPath id="${id}"><rect x="${x-r-6}" y="${y-r-6}" width="${r+6}" height="${2*r+12}"/></clipPath></defs><g clip-path="url(#${id})">${gold}</g>`}
+    if(H.l)h+=`<text x="${H.lx}" y="${H.ly}" fill="#c9dcff" font-size="10" font-weight="800" text-anchor="middle" pointer-events="none">${H.l}</text>`;
+    return h;
+  };
+  const BODY='M10 141 C40 110 130 84 220 80 C280 78 312 110 310 148 C308 186 270 202 210 200 C130 198 50 178 10 141Z';
+  let h=`<ellipse cx="165" cy="206" rx="140" ry="10" fill="url(#ocShadow)"/>
+  <rect x="190" y="37" width="46" height="45" rx="10" fill="url(#ocBody)" stroke="#0d2766" stroke-width="2"/>
+  <rect x="190" y="37" width="46" height="45" rx="10" fill="url(#ocShine)" pointer-events="none"/>
+  <rect x="188" y="54" width="50" height="16" rx="3" fill="url(#ocGold)" stroke="#8a640f"/>
+  <path d="M190 58 H236" stroke="#fff6c8" stroke-width="1.5" opacity=".7"/>
+  <path d="${BODY}" fill="url(#ocBody)" stroke="#0d2766" stroke-width="3"/>
+  <path d="${BODY}" fill="url(#ocShine)" pointer-events="none"/>
+  <path d="M40 124 C100 98 170 88 250 92" stroke="#cfe0ff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>
+  <path d="M60 120 C110 102 160 95 215 95" stroke="#ffffff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
+  <text x="80" y="196" fill="#a7b7b2" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">MANO DERECHA</text>
+  <text x="262" y="214" fill="#a7b7b2" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">MANO IZQUIERDA</text>`;
+  HOLES.slice(0,8).forEach((H,i)=>h+=hole(H,fg[i],i));
+  h+=hole(HOLES[10],fg[10],10)+hole(HOLES[11],fg[11],11);
+  h+=`<path d="M100 232 C118 216 202 216 220 232 C202 248 118 248 100 232Z" fill="url(#ocBody)" stroke="#123480" stroke-width="2"/>`;
+  h+=hole(HOLES[9],fg[9],9)+hole(HOLES[8],fg[8],8);
+  h+=`<text x="94" y="236" fill="#b9c9c2" font-size="11" text-anchor="end">pulgar der.</text><text x="226" y="236" fill="#b9c9c2" font-size="11">pulgar izq.</text><text x="160" y="259" fill="#8fa9a2" font-size="10" text-anchor="middle">atrás</text>`;
+  return h;
+}
+
+/* ---------- Audio ---------- */
+let ac=null,voice=null,quietUntil=0;
+function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function startTone(f){
+  quietUntil=1e15;const a=ctx();if(!a)return null;stopTone();quietUntil=1e15;
+  const t=a.currentTime,g=a.createGain(),o=a.createOscillator(),o2=a.createOscillator(),g2=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+  o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;g2.gain.value=.06;
+  lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+.35);
+  lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+  const nb=a.createBuffer(1,a.sampleRate*.5,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const ns=a.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=2;const ng=a.createGain();ng.gain.value=.025;
+  ns.connect(bp);bp.connect(ng);ng.connect(g);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.05);g.gain.linearRampToValueAtTime(.22,t+.2);
+  [o,o2,lfo,ns].forEach(n=>n.start(t));voice={g,nodes:[o,o2,lfo,ns]};return voice;
+}
+function stopTone(){quietUntil=performance.now()+300;if(!voice||!ac)return;const v=voice,t=ac.currentTime;voice=null;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.12);v.nodes.forEach(n=>n.stop(t+.15))}
+function blip(f,dur){startTone(f);setTimeout(stopTone,dur)}
+function jingle(){[0,4,7,12,16].forEach((s,i)=>setTimeout(()=>blip(byId.C5.f*2**(s/12),i===4?500:140),i*130))}
+
+/* ---------- Tabs ---------- */
+const TABS=[['tocar','Tocar'],['canciones','Canciones'],['leccion','Lección'],['basicos','Lo básico'],['mias','Mis canciones']];
+$('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}">${l}</button>`).join('');
+function show(k){if(!TABS.some(t=>t[0]===k))k='tocar';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- Keys ---------- */
+const KB='1234567890-=';
+const keysHTML=()=>NOTES.map((n,i)=>`<button class="key${n.mm>=ROOT+keyOff+12?' hi':''}" data-n="${n.id}"><b>${n.es}</b><small>${KB[i]}</small></button>`).join('');
+const keyEls=[];
+function bindKeys(el,onNote){
+  keyEls.push(el);el.innerHTML=keysHTML();
+  el.addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b)return;e.preventDefault();b.classList.add('down');startTone(byId[b.dataset.n].f);onNote(b.dataset.n);
+    const up=()=>{b.classList.remove('down');stopTone();removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+  el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.key')){e.preventDefault();const id=e.target.closest('.key').dataset.n;blip(byId[id].f,300);onNote(id)}});
+}
+
+/* ---------- Free play + recognition ---------- */
+let trail=[],shown='C5';
+function showPlay(id){shown=id;const n=byId[id];$('#pNote').textContent=n.es;$('#pSub').textContent=Math.round(n.f)+' Hz';$('#pOc').innerHTML=ocSVG(n.fg);markKeys()}
+/* Resalta el casillero de la nota actual (en «Tocar») y el de la nota que toca ahora (en «Lección»). */
+function markKeys(){
+  document.querySelectorAll('#keys .key').forEach(k=>k.classList.toggle('sel',k.dataset.n===shown));
+  const want=L&&li<L.notes.length?L.notes[li]:null;
+  document.querySelectorAll('#lKeys .key').forEach(k=>k.classList.toggle('sel',k.dataset.n===want));
+}
+function renderTrail(){$('#trail').innerHTML=trail.map(t=>`<span class="chip">${esc(label(t))}</span>`).join('')}
+function playNote(id){
+  showPlay(id);trail.push(id);if(trail.length>24)trail.shift();renderTrail();
+  for(const s of allSongs().slice().sort((a,b)=>b.notes.length-a.notes.length)){
+    const n=s.notes.length;if(n<3||trail.length<n)continue;
+    if(s.notes.every((x,i)=>x===trail[trail.length-n+i])){setTimeout(()=>{stopTone();jingle();toast('✦ '+s.name+' ✦');runFx(s.fx)},350);trail=[];setTimeout(renderTrail,600);break}
+  }
+}
+bindKeys($('#keys'),playNote);
+$('#clearTrail').onclick=()=>{trail=[];renderTrail()};
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const i=KB.indexOf(e.key);if(i<0)return;
+  const id=NOTES[i].id;startTone(NOTES[i].f);
+  if($('#v-leccion').classList.contains('on'))lessonInput(id,true);else{show('tocar');playNote(id)}
+  const up=ev=>{if(ev.key===e.key){stopTone();removeEventListener('keyup',up)}};addEventListener('keyup',up);
+});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- Song list ---------- */
+const DL=['','Primeros pasos','Primeros pasos','Intermedias','Avanzadas','Maestría'];
+const stars=d=>'★'.repeat(d)+'☆'.repeat(5-d);
+function renderSongs(){
+  const g={};allSongs().forEach(s=>{const k=DL[s.d];(g[k]=g[k]||[]).push(s)});
+  $('#songList').innerHTML=Object.entries(g).map(([k,list])=>`<div class="diff-group"><h2>${k}</h2><div class="songs">${list.map(s=>`<button class="song" data-s="${esc(s.id)}"><span class="stars">${stars(s.d)}</span><h3>${esc(s.name)}${s.demo?'':'<span class="tag">tuya</span>'}</h3><span class="meta">${s.notes.length} notas</span></button>`).join('')}</div></div>`).join('')||'<p class="help">No hay canciones. Agregalas en «Mis canciones».</p>';
+}
+$('#songList').addEventListener('click',e=>{const b=e.target.closest('.song');if(b){openLesson(b.dataset.s);show('leccion')}});
+
+/* ---------- Lesson ---------- */
+let L=null,li=0,practice=false,playing=0,micOn=false;
+function openLesson(id){L=allSongs().find(s=>s.id===id);if(!L)return;li=0;practice=false;$('#lessonEmpty').hidden=true;$('#lessonBox').hidden=false;$('#lTitle').textContent=L.name;$('#lStars').textContent=stars(L.d);renderLesson()}
+/* Canción anterior / siguiente, en el mismo orden que la lista de «Canciones» */
+function songStep(d){if(!L)return null;const all=allSongs(),i=all.findIndex(s=>s.id===L.id);return all[i+d]||null}
+function renderSongNav(){const p=songStep(-1),n=songStep(1);
+  $('#sPrev').disabled=!p;$('#sNext').disabled=!n;
+  $('#sPrev').title=p?p.name:'';$('#sNext').title=n?n.name:'';
+  $('#sPrev').setAttribute('aria-label',p?'Canción anterior: '+p.name:'No hay canción anterior');
+  $('#sNext').setAttribute('aria-label',n?'Canción siguiente: '+n.name:'No hay canción siguiente');}
+$('#sPrev').onclick=()=>{const s=songStep(-1);if(s){playing++;stopTone();openLesson(s.id)}};
+$('#sNext').onclick=()=>{const s=songStep(1);if(s){playing++;stopTone();openLesson(s.id)}};
+function renderLesson(){
+  if(!L)return;renderSongNav();const end=li>=L.notes.length,n=byId[L.notes[Math.min(li,L.notes.length-1)]];
+  $('#lNote').textContent=end?'¡Completa!':n.es;
+  $('#lSub').textContent=end?'Tocala de nuevo o probala en «Tocar»':`Nota ${li+1} de ${L.notes.length}`;
+  $('#lOc').innerHTML=ocSVG(n.fg);
+  $('#lSeq').innerHTML=L.notes.map((x,i)=>`<span class="chip ${i<li?'ok':i===li?'cur':''}" data-i="${i}">${esc(label(x))}</span>`).join('');markKeys();
+  $('#lPractice').classList.toggle('gold',practice);$('#lPractice').textContent=practice?'Practicando…':'Practicar tocando';
+  $('#lMode').textContent=micOn?'Micrófono activo: tocá en tu ocarina la nota marcada y la lección avanza sola.':practice?'Tocá en pantalla (o con el teclado) la nota marcada en dorado.':'Mirá el diagrama, tocá la nota en tu ocarina y avanzá con «Siguiente». Activá el micrófono para que avance solo.';
+}
+function done(){renderLesson();setTimeout(()=>{jingle();toast('✦ '+L.name+' ✦');runFx(L.fx)},300)}
+function lessonInput(id,force){
+  if(!L||!(practice||micOn||force)||li>=L.notes.length)return;
+  if(id===L.notes[li]){li++;li>=L.notes.length?done():renderLesson()}
+  else{const c=$('#lSeq .cur');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}$('#lSub').textContent=`Esa fue ${byId[id].es}. Buscá ${label(L.notes[li])}.`}
+}
+bindKeys($('#lKeys'),id=>lessonInput(id,true));
+$('#lSeq').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){li=+c.dataset.i;renderLesson();blip(byId[L.notes[li]].f,350)}});
+$('#lPrev').onclick=()=>{if(L&&li>0){li=Math.min(li,L.notes.length)-1;renderLesson();blip(byId[L.notes[li]].f,350)}};
+$('#lNext').onclick=()=>{if(!L)return;if(li<L.notes.length-1){li++;renderLesson();blip(byId[L.notes[li]].f,350)}else{li=L.notes.length;done()}};
+$('#lRestart').onclick=()=>{li=0;renderLesson()};
+$('#lPractice').onclick=()=>{practice=!practice;if(li>=L.notes.length)li=0;renderLesson()};
+$('#lListen').onclick=()=>{
+  if(!L)return;const run=++playing;let i=0;ctx();
+  const step=()=>{if(run!==playing)return;if(i>=L.notes.length){stopTone();li=0;renderLesson();return}li=i;renderLesson();startTone(byId[L.notes[i]].f);setTimeout(stopTone,440);i++;setTimeout(step,560)};step();
+};
+
+/* ---------- Basics chart ---------- */
+function renderChart(){$('#chart').innerHTML=NOTES.map(n=>`<div class="ncard" data-n="${n.id}"><b>${n.es}</b><svg viewBox="0 0 320 262" role="img" aria-label="Digitación de ${n.es}">${ocSVG(n.fg)}</svg><button data-play="${n.id}">▶ Escuchar</button></div>`).join('')}
+$('#chart').addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]');if(p)blip(byId[p.dataset.play].f,600);
+});
+$('#keySel').value=String(keyOff);
+$('#keySel').onchange=e=>{keyOff=+e.target.value;store.set('oc12-key',keyOff);applyKey();refreshAll()};
+function refreshAll(){renderChart();showPlay(shown);renderLesson();renderTrail();renderMine();keyEls.forEach(el=>el.innerHTML=keysHTML());markKeys();mapHelp()}
+
+/* ---------- Parsing ---------- */
+const PC={do:0,'do#':1,reb:1,re:2,'re#':3,mib:3,mi:4,fa:5,'fa#':6,solb:6,sol:7,'sol#':8,lab:8,la:9,'la#':10,sib:10,si:11,c:0,'c#':1,db:1,d:2,'d#':3,eb:3,e:4,f:5,'f#':6,gb:6,g:7,'g#':8,ab:8,a:9,'a#':10,bb:10,b:11};
+function noteFromName(t){
+  let low=t.toLowerCase().replace('♯','#').replace('♭','b');
+  const hi=/['’]$/.test(low),lo=/(↓|,)$/.test(low);low=low.replace(/['’↓,]$/,'').replace(/[3-7]$/,'');
+  if(!(low in PC))return null;const pc=PC[low],root=ROOT+keyOff;
+  const c=NOTES.filter(n=>n.mm%12===pc);if(!c.length)return null;
+  const pick=hi?c.find(n=>n.mm>=root+12):lo?c.find(n=>n.mm<root):c.find(n=>n.mm>=root&&n.mm<root+12);
+  return (pick||c[0]).id;
+}
+function parse(txt){
+  const toks=txt.replace(/([▼▶◀▲↓↑←→])/g,' $1 ').trim().split(/[\s;|]+/).filter(Boolean);const out=[],bad=[];
+  const game=toks.some(t=>/^[▼▶◀▲↑←→v<>^]$/i.test(t));
+  for(const t of toks){const low=t.toLowerCase();
+    if(GAME[low]&&(low!=='a'||game)){out.push(GAME[low]);continue}
+    const id=noteFromName(t);id?out.push(id):bad.push(t)}
+  return {out,bad};
+}
+function autoDiff(n){let d=1;if(n.length>=7)d++;if(n.length>=8)d++;const h=n.length/2;if(n.length%2||n.slice(0,h).join()!==n.slice(h).join())d++;if(new Set(n).size>=4)d++;return Math.min(5,d)}
+function fxFrom(t){t=(t||'').toLowerCase();const M=[['coraz','hearts'],['viento','wind'],['hoja','leaves'],['bosque','leaves'],['amanec','sun'],['sol','sun'],['agrand','pulse'],['achic','pulse'],['lluvia','rain'],['tormenta','rain'],['brasa','fire'],['fuego','fire'],['agua','water'],['desiert','sand'],['arena','sand'],['noche','night'],['estrell','night'],['destell','sparkle'],['luz','sparkle']];for(const [k,v] of M)if(t.includes(k))return v;return 'sparkle'}
+
+/* ---------- My songs ---------- */
+$('#fFx').innerHTML=Object.entries(FX).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#effList').textContent='Efectos: '+Object.values(FX).join(', ').toLowerCase()+'.';
+function mapHelp(){$('#mapHelp').innerHTML=`Podés escribir botones del juego (<b>A ▼ ▶ ◀ ▲</b>, o <b>A v &gt; &lt; ^</b>) o nombres de notas (<b>Re Mi Fa#</b> o <b>D E F#</b>; con <b>'</b> la octava aguda). En tu ocarina los botones se tocan así: A = <b>${label('D5')}</b>, ▼ = <b>${label('F5')}</b>, ▶ = <b>${label('A5')}</b>, ◀ = <b>${label('B5')}</b>, ▲ = <b>${label('D6')}</b>.`}
+function preview(){const {out,bad}=parse($('#fNotes').value);$('#fPreview').innerHTML=out.map(x=>`<span class="chip">${esc(label(x))}</span>`).join('')+(bad.length?`<span class="err">No entendí: ${esc(bad.join(' '))}</span>`:'')}
+$('#fNotes').addEventListener('input',preview);
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$('#songForm').addEventListener('submit',e=>{
+  e.preventDefault();const {out,bad}=parse($('#fNotes').value);
+  if(out.length<3||bad.length){preview();toast(bad.length?'Revisá las notas marcadas':'Necesita al menos 3 notas');return}
+  mine.push({id:uid(),name:$('#fName').value.trim().slice(0,60),d:+$('#fDiff').value,fx:$('#fFx').value,notes:out});
+  saveMine();e.target.reset();$('#fPreview').innerHTML='';toast('Canción guardada');
+});
+$('#bulkForm').addEventListener('submit',e=>{
+  e.preventDefault();let ok=0;const skip=[];
+  for(const raw of $('#bulk').value.split('\n')){const line=raw.trim();if(!line)continue;
+    const m=line.match(/^(.*?)\s*([▼▶◀▲↑↓←→Av<>^\s]+?)\s*(?:\(([^)]*)\))?\s*$/);
+    const r=m&&parse(m[2]);
+    if(!m||!m[1].trim()||!r||r.bad.length||r.out.length<3){skip.push(line.slice(0,30));continue}
+    const name=m[1].trim().slice(0,60);mine=mine.filter(s=>s.name!==name);
+    mine.push({id:uid(),name,d:autoDiff(r.out),fx:fxFrom(m[3]),notes:r.out});ok++}
+  saveMine();$('#bulkMsg').textContent=`Agregué ${ok} canciones.`+(skip.length?` No entendí: ${skip.join(' · ')}`:'');if(ok){$('#bulk').value='';toast(ok+' canciones nuevas')}
+});
+function saveMine(){store.set('oc12-songs',mine);renderMine();renderSongs()}
+function renderMine(){
+  const sel=(s)=>`<select data-d="${esc(s.id)}" aria-label="Dificultad de ${esc(s.name)}">${[1,2,3,4,5].map(d=>`<option value="${d}"${d===s.d?' selected':''}>${'★'.repeat(d)}</option>`).join('')}</select>`;
+  $('#mineList').innerHTML=mine.length?mine.slice().sort((a,b)=>a.d-b.d).map(s=>`<div class="mine"><div><b>${esc(s.name)}</b><div class="help">${esc(FX[s.fx]||'')} · ${s.notes.map(label).map(esc).join(' ')}</div></div><div class="row" style="flex:none">${sel(s)}<button data-del="${esc(s.id)}" aria-label="Borrar ${esc(s.name)}">✕</button></div></div>`).join(''):'<p class="help">Todavía no agregaste canciones.</p>';
+  $('#backup').value=JSON.stringify(mine);
+}
+$('#mineList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){mine=mine.filter(s=>s.id!==b.dataset.del);saveMine()}});
+$('#mineList').addEventListener('change',e=>{const s=mine.find(x=>x.id===e.target.dataset.d);if(s){s.d=+e.target.value;saveMine()}});
+$('#copyB').onclick=async()=>{try{await navigator.clipboard.writeText($('#backup').value);$('#bMsg').textContent='Copiado.'}catch(e){$('#backup').select();$('#bMsg').textContent='Seleccioné el texto: copialo a mano.'}};
+$('#importB').onclick=()=>{try{const arr=JSON.parse($('#backup').value);if(!Array.isArray(arr))throw 0;const ok=arr.filter(s=>s&&typeof s.name==='string'&&Array.isArray(s.notes)&&s.notes.every(n=>byId[n])).map(s=>({id:uid(),name:String(s.name).slice(0,60),d:Math.min(5,Math.max(1,+s.d||1)),fx:FX[s.fx]?s.fx:'sparkle',notes:s.notes}));const names=new Set(ok.map(s=>s.name));mine=mine.filter(s=>!names.has(s.name)).concat(ok);saveMine();$('#bMsg').textContent=`Importé ${ok.length} canciones.`}catch(e){$('#bMsg').textContent='El texto no tiene el formato esperado.'}};
+
+/* ---------- Pitch ---------- */
+function pitch(buf,sr){
+  let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<.015)return 0;
+  const minL=Math.floor(sr/1800),maxL=Math.ceil(sr/220),N=buf.length-maxL,c=new Float32Array(maxL+2);
+  for(let l=minL;l<=maxL+1;l++){let s=0,e1=0,e2=0;for(let i=0;i<N;i++){s+=buf[i]*buf[i+l];e1+=buf[i]*buf[i];e2+=buf[i+l]*buf[i+l]}c[l]=s/Math.sqrt(e1*e2||1)}
+  let bl=0;for(let l=minL+1;l<=maxL;l++){if(c[l]>.8&&c[l]>=c[l-1]&&c[l]>=c[l+1]){bl=l;break}}
+  if(!bl)return 0;const a=c[bl-1],b=c[bl],d=c[bl+1];return sr/(bl+(a-d)/(2*(a-2*b+d)||1));
+}
+function nearestC(f){
+  let m=69+12*Math.log2(f/440);const lo=NOTES[0].mm,hi=NOTES[NOTES.length-1].mm;
+  while(m<lo-.5)m+=12;while(m>hi+.5)m-=12;
+  let best=null,bd=1e9;for(const n of NOTES){const d=m-n.mm;if(Math.abs(d)<Math.abs(bd)){bd=d;best=n}}
+  return{id:best.id,cents:Math.round(bd*100)};
+}
+
+
+/* ---------- Live microphone ---------- */
+let stream=null,an=null,micBuf=null,micRaf=0,cand=null,candN=0,lastReg=null,silent=0;
+const micStatus=t=>$('#micMsg').textContent=t;
+async function micStart(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micStatus('Este navegador no deja usar el micrófono acá. Abrí la versión publicada (https://) en Chrome o Safari.');return}
+  try{
+    const a=ctx();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);micBuf=new Float32Array(an.fftSize);
+    micOn=true;$('#micBtn').classList.add('on');$('#micBtn').setAttribute('aria-pressed','true');$('#micBtn').textContent='■ Detener micrófono';$('#tuner').hidden=false;micStatus(a.state==='suspended'?'Micrófono listo: tocá cualquier parte de la página para empezar a escuchar.':'');renderLesson();
+    const tick=()=>{if(!micOn)return;micRaf=requestAnimationFrame(tick);an.getFloatTimeDomainData(micBuf);
+      const f=performance.now()<quietUntil?0:pitch(micBuf,ac.sampleRate);
+      if(!f){if(++silent>3){cand=null;candN=0;lastReg=null;$('#cents').textContent='…';$('#mNeedle').style.left='50%'}return}
+      silent=0;const r=nearestC(f);
+      $('#mNote').textContent=byId[r.id].es;$('#mNeedle').style.left=(50+Math.max(-50,Math.min(50,r.cents)))+'%';
+      $('#cents').textContent=Math.abs(r.cents)<=12?'afinado ✓':r.cents>0?`+${r.cents} ¢ alto`:`${r.cents} ¢ bajo`;
+      if(Math.abs(r.cents)>45)return;
+      if(r.id===cand)candN++;else{cand=r.id;candN=1}
+      if(candN===4&&r.id!==lastReg){lastReg=r.id;onMicNote(r.id)}
+    };tick();
+  }catch(e){micStatus(e&&e.name==='NotAllowedError'?'El micrófono está bloqueado. Si estás en la versión publicada, habilitalo desde el candado de la barra de direcciones.':'No pude abrir el micrófono. Revisá que la página esté en https:// y que ninguna otra app lo esté usando.')}
+}
+function micStop(){micOn=false;cancelAnimationFrame(micRaf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#micBtn').classList.remove('on');$('#micBtn').setAttribute('aria-pressed','false');$('#micBtn').textContent='🎤 Escuchar mi ocarina';$('#tuner').hidden=true;micStatus('Activalo y tocá tu ocarina: la app reconoce las notas y las canciones.');renderLesson()}
+/* Escucha en todas las pestañas: cada nota pasa por el reconocimiento de canciones,
+   sin cambiar de pestaña. En la lección, además, avanza el paso a paso. */
+function onMicNote(id){
+  if($('#v-leccion').classList.contains('on')&&L){
+    const before=li;lessonInput(id);
+    if(before<L.notes.length&&li>=L.notes.length){trail=[];renderTrail();showPlay(id);return} // la lección ya lanzó el efecto
+  }
+  playNote(id);
+}
+$('#micBtn').onclick=()=>{if(micOn){micStop();store.set('oc12-mic',false)}else{store.set('oc12-mic',true);micStart()}};
+/* Si el micrófono quedó prendido la última vez y el navegador ya tiene el permiso, se vuelve a activar solo. */
+if(store.get('oc12-mic',false)&&navigator.permissions&&navigator.permissions.query){
+  navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='granted'&&!micOn)micStart()}).catch(()=>{});
+}
+/* El audio solo arranca después de un toque o una tecla: lo despertamos con la primera interacción. */
+const wake=()=>{if(ac&&ac.state==='suspended')ac.resume().then(()=>{if(micOn)micStatus('')})};
+addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+
+/* ---------- Effects ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d'),tint=$('#tint');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let parts=[],fxType=null,fxEnd=0,raf=0;
+const TINT={rain:'linear-gradient(#1b2a3acc,#0e1a26aa)',sun:'radial-gradient(circle at 50% 0%,#ffd76a99,#ff9e4a33 50%,transparent 75%)',night:'linear-gradient(#050b1edd,#0b1d2099)',wind:'linear-gradient(90deg,#cfe8e022,#cfe8e000)',leaves:'radial-gradient(circle at 50% 30%,#3c7a3a44,transparent 70%)',fire:'linear-gradient(0deg,#ff5a1f66,#ff9a3a11 60%,transparent)',sparkle:'radial-gradient(circle,#e9c25a33,transparent 70%)',hearts:'radial-gradient(circle at 50% 60%,#ff6b9a44,transparent 70%)',pulse:'radial-gradient(circle,#9fd4ff33,transparent 70%)',water:'linear-gradient(#1a5fa055,#0b3a6acc)',sand:'linear-gradient(#e8a54a55,#b8742a88)'};
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+const resizer=new ResizeObserver(size);resizer.observe(document.body);
+function spawn(t){const W=innerWidth,H=innerHeight,r=Math.random;
+  if(t==='rain')return{x:r()*W*1.2,y:-20,vx:-2,vy:14+r()*8,l:14+r()*10};
+  if(t==='night')return{x:r()*W,y:r()*H*.8,p:r()*6,s:.6+r()*1.8};
+  if(t==='wind')return{x:-60,y:r()*H,vx:10+r()*10,l:40+r()*80,leaf:r()<.25,a:r()*6};
+  if(t==='leaves')return{x:r()*W,y:-20,vy:1+r()*1.5,a:r()*6,s:6+r()*6,c:['#6fbf5a','#3f8f45','#c9d86a'][r()*3|0]};
+  if(t==='fire')return{x:r()*W,y:H+10,vy:-(1.5+r()*3),vx:(r()-.5),s:1.5+r()*3,life:1};
+  if(t==='hearts')return{x:r()*W,y:H+20,vy:-(1.2+r()*1.8),a:r()*6,s:8+r()*10,c:['#ff5c8a','#ff8fb1','#e8325f'][r()*3|0]};
+  if(t==='water')return{x:r()*W,y:H+10,vy:-(1+r()*2.5),a:r()*6,s:3+r()*8};
+  if(t==='sand')return{x:-10,y:r()*H,vx:6+r()*9,vy:(r()-.5)*1.2,s:1+r()*2.2,c:['#f2c47a','#d9a157','#fbe0a8'][r()*3|0]};
+  if(t==='pulse')return{r:10,life:1};
+  return{x:r()*W,y:r()*H,life:1,s:2+r()*4};
+}
+function runFx(t){
+  if(!t)return;fxType=t;fxEnd=performance.now()+(t==='rain'?4500:3500);tint.style.background=TINT[t];tint.style.opacity=1;parts=[];
+  if(t==='night')for(let i=0;i<140;i++)parts.push(spawn(t));
+  if(t==='pulse'){const m=$('#main');m.classList.remove('pz');void m.offsetWidth;m.classList.add('pz');setTimeout(()=>m.classList.remove('pz'),2900)}
+  if(reduce){setTimeout(()=>tint.style.opacity=0,1800);return}
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function heart(x,y,s){cx.beginPath();cx.moveTo(x,y+s*.3);cx.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);cx.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);cx.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);cx.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);cx.fill()}
+function loop(now){
+  const W=innerWidth,H=innerHeight,left=fxEnd-now,on=left>0;cx.clearRect(0,0,W,H);
+  if(!on&&left<-1200){parts=[];fxType=null;return}
+  if(!on)tint.style.opacity=0;
+  const fade=Math.max(0,Math.min(1,(left+1200)/1200)),t=fxType;
+  const add={rain:9,wind:2,leaves:.6,fire:3,sparkle:1.5,sun:1,hearts:.5,water:1.2,sand:6,pulse:.03}[t]||0;
+  if(on){for(let k=0;k<Math.floor(add);k++)parts.push(spawn(t));if(Math.random()<add%1)parts.push(spawn(t))}
+  cx.globalAlpha=fade;
+  if(t==='rain'){cx.strokeStyle='#b6d6ee';cx.lineWidth=1.4;cx.beginPath();parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;cx.moveTo(p.x,p.y);cx.lineTo(p.x+p.vx*1.4,p.y+p.l)});cx.stroke();parts=parts.filter(p=>p.y<H+20);if(on&&Math.random()<.006){cx.fillStyle='#fff8';cx.fillRect(0,0,W,H)}}
+  if(t==='night')parts.forEach(p=>{p.p+=.05;cx.fillStyle=`rgba(255,250,220,${.4+.6*Math.abs(Math.sin(p.p))})`;cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()});
+  if(t==='wind'){parts.forEach(p=>{p.x+=p.vx;p.a+=.2;if(p.leaf){cx.fillStyle='#7fbf5f';cx.save();cx.translate(p.x,p.y+Math.sin(p.a)*8);cx.rotate(p.a);cx.fillRect(-5,-2.5,10,5);cx.restore()}else{cx.strokeStyle='#e8f4ee88';cx.lineWidth=2;cx.beginPath();cx.moveTo(p.x,p.y);cx.quadraticCurveTo(p.x-p.l/2,p.y-6,p.x-p.l,p.y);cx.stroke()}});parts=parts.filter(p=>p.x<W+120)}
+  if(t==='leaves'){parts.forEach(p=>{p.y+=p.vy;p.a+=.04;cx.save();cx.translate(p.x+Math.sin(p.a)*30,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.beginPath();cx.ellipse(0,0,p.s,p.s/2,0,0,7);cx.fill();cx.restore()});parts=parts.filter(p=>p.y<H+20)}
+  if(t==='fire'){parts.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.y/30)*.6;p.life-=.006;cx.fillStyle=`rgba(255,${120+p.life*120|0},40,${p.life})`;cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()});parts=parts.filter(p=>p.life>0)}
+  if(t==='hearts'){parts.forEach(p=>{p.y+=p.vy;p.a+=.05;cx.fillStyle=p.c;heart(p.x+Math.sin(p.a)*20,p.y,p.s)});parts=parts.filter(p=>p.y>-40)}
+  if(t==='water'){cx.fillStyle='#4fa3e855';for(let w=0;w<3;w++){cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=12)cx.lineTo(x,H-60-w*26+Math.sin(x/70+now/500+w*2)*12);cx.lineTo(W,H);cx.fill()}
+    cx.strokeStyle='#d8f0ffcc';cx.lineWidth=1.5;parts.forEach(p=>{p.y+=p.vy;p.a+=.08;cx.beginPath();cx.arc(p.x+Math.sin(p.a)*6,p.y,p.s,0,7);cx.stroke()});parts=parts.filter(p=>p.y>-20)}
+  if(t==='sand'){parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy+Math.sin(p.x/60)*.6;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s*2,p.s)});parts=parts.filter(p=>p.x<W+20);cx.fillStyle='#f0c06a22';cx.fillRect(0,0,W,H)}
+  if(t==='pulse'){if(!parts.length||parts[parts.length-1].r>90)parts.push(spawn(t));parts.forEach(p=>{p.r+=4;p.life-=.012;cx.strokeStyle=`rgba(180,225,255,${Math.max(0,p.life)})`;cx.lineWidth=4;cx.beginPath();cx.arc(W/2,H*.4,p.r,0,7);cx.stroke()});parts=parts.filter(p=>p.life>0)}
+  if(t==='sparkle'||t==='sun'){
+    if(t==='sun'){cx.save();cx.translate(W/2,-40);cx.rotate(now/4000);cx.fillStyle='#ffe39a22';for(let i=0;i<12;i++){cx.rotate(Math.PI/6);cx.beginPath();cx.moveTo(0,0);cx.lineTo(-60,H*1.2);cx.lineTo(60,H*1.2);cx.fill()}cx.restore()}
+    parts.forEach(p=>{p.life-=.012;const s=p.s*p.life;cx.fillStyle=`rgba(255,226,140,${p.life})`;cx.beginPath();cx.moveTo(p.x,p.y-s*2);cx.lineTo(p.x+s*.5,p.y);cx.lineTo(p.x,p.y+s*2);cx.lineTo(p.x-s*.5,p.y);cx.fill();cx.beginPath();cx.moveTo(p.x-s*2,p.y);cx.lineTo(p.x,p.y+s*.5);cx.lineTo(p.x+s*2,p.y);cx.lineTo(p.x,p.y-s*.5);cx.fill()});parts=parts.filter(p=>p.life>0)}
+  cx.globalAlpha=1;raf=requestAnimationFrame(loop);
+}
+
+mapHelp();renderSongs();renderMine();renderChart();showPlay('C5');show(location.hash.slice(1)||'tocar');
+}
+</script>
+</body>
+</html>

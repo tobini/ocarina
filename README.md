@@ -22,7 +22,7 @@ Se publica con GitHub Pages desde la raíz de la rama `main`. Cada push a `main`
 
 ## Notas
 
-- Elegí la tonalidad de tu ocarina en «Lo básico»: Do alto, Re, La, Sol o Fa. La digitación es la misma en todas.
+- Está pensada para ocarina de 12 agujeros en Do alto. En «Lo básico» está la tabla completa de digitaciones y por qué el meñique izquierdo queda tapado desde La para arriba.
 - Tus canciones se agregan en «Mis canciones» y se guardan en el navegador. Para pasarlas a otro dispositivo, usá el texto de respaldo.
 - Con el micrófono prendido, la app reconoce las canciones en cualquier pestaña. Tocá en un lugar silencioso y separá las notas con la lengua («tu»).
 - Chrome recuerda el permiso del micrófono si elegís «Permitir mientras visitás el sitio».

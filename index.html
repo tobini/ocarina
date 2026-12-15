@@ -65,6 +65,8 @@ nav button[aria-selected=true]::before{content:"";position:absolute;left:50%;top
 .meter::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.5)}
 #cents{font-size:14px;color:var(--mute);min-width:96px}
 #micMsg{font-size:14px;color:var(--mute)}
+.tol{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.tol select{padding:6px 10px}
 </style>
 <header><div class="wrap">
   <span class="rule" aria-hidden="true"></span>
@@ -75,6 +77,7 @@ nav button[aria-selected=true]::before{content:"";position:absolute;left:50%;top
 <div id="micbar"><div class="wrap">
   <button id="micBtn" class="gold" aria-pressed="false">🎤 Escuchar mi ocarina</button>
   <div class="tuner" id="tuner" hidden><b id="mNote">–</b><div class="meter" aria-hidden="true"><i id="mNeedle"></i></div><span id="cents">esperando…</span></div>
+  <label class="tol">Exigencia<select id="tolSel"><option value="strict">Estricta</option><option value="normal">Normal</option><option value="easy">Flexible</option><option value="loose">Muy flexible</option></select></label>
   <span id="micMsg">Activalo y tocá tu ocarina: la app reconoce las notas y las canciones.</span>
 </div></div>
 
@@ -186,22 +189,44 @@ section.view{display:none}section.view.on{display:block}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .mode{font-size:14px;color:var(--mute);margin:6px 0 0}
+/* Selector de vista de la lección */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px;background:rgba(0,0,0,.25)}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--mute);font-family:var(--head);letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--slot-hi);color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold-soft)}
+/* Vista «Toda la canción»: una tarjeta por nota, como las tablas de digitación */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+@media(max-width:480px){.sheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;min-height:44px;height:auto;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);font-weight:500}
+.scard svg{width:100%;display:block}
+.scard svg text{display:none} /* sin rótulos, como en las tablas: se lee más fácil en chico */
+.scard b{font-family:var(--title);font-size:22px;line-height:1.1;color:var(--ink)}
+.scard small{position:absolute;left:8px;top:5px;font-size:12px;color:var(--mute)}
+.scard.sel{border-color:#fff;box-shadow:var(--glow)}
+.scard.sel b{color:var(--gold-soft);text-shadow:0 0 10px rgba(233,194,90,.7)}
+.scard.ok{opacity:.5}
+.scard.ok small::after{content:" ✓";color:var(--green)}
+#lessonBox.sheet-mode .step-only{display:none}
+#lessonBox:not(.sheet-mode) .sheet-only{display:none}
+#lessonBox.sheet-mode .stage{grid-template-columns:minmax(0,1fr)}
 </style>
 <section class="view" id="v-leccion">
   <div id="lessonEmpty" class="panel">Elegí una canción en la pestaña «Canciones» para empezar la lección.</div>
   <div id="lessonBox" hidden>
     <div class="lesson-head"><div class="song-nav"><button id="sPrev" class="arrow">◀</button><div><div class="stars" id="lStars"></div><h2 id="lTitle"></h2></div><button id="sNext" class="arrow">▶</button></div>
       <div class="row"><button id="lListen" class="gold">▶ Escuchar</button><button id="lPractice">Practicar tocando</button><button id="lRestart">Reiniciar</button></div></div>
+    <div class="seg" id="lView" role="group" aria-label="Vista de la lección"><button data-v="step" aria-pressed="true">Paso a paso</button><button data-v="sheet" aria-pressed="false">Toda la canción</button></div>
     <div class="stage">
-      <div class="panel">
+      <div class="panel sheet-only"><div class="sheet" id="lSheet"></div></div>
+      <div class="panel step-only">
         <div class="big-note" id="lNote"></div>
         <div class="sub" id="lSub"></div>
         <svg class="oc" id="lOc" viewBox="0 0 320 262" role="img" aria-label="Agujeros a tapar"></svg>
         <div class="row" style="justify-content:center;margin-top:10px"><button id="lPrev">◀ Anterior</button><button id="lNext">Siguiente ▶</button></div>
       </div>
       <div class="panel">
-        <h3 style="font-size:18px">La secuencia</h3>
-        <div class="seq" id="lSeq"></div>
+        <div class="step-only"><h3 style="font-size:18px">La secuencia</h3>
+        <div class="seq" id="lSeq"></div></div>
         <p class="mode" id="lMode"></p>
         <div class="keys" id="lKeys" style="margin-top:14px"></div>
       </div>
@@ -227,10 +252,8 @@ section.view{display:none}section.view.on{display:block}
     <div class="panel">
       <h2>Tu ocarina de 12 agujeros</h2>
       <p style="margin:0 0 10px">Adelante tiene <b>8 agujeros grandes</b>, 4 por mano, y <b>2 agujeros chiquitos</b> (subagujeros) al lado de los de los dedos medios. Atrás tiene <b>2 agujeros para los pulgares</b>. La mano derecha va del lado de la punta y la izquierda del lado redondo, junto a la boquilla.</p>
-      <p style="margin:0 0 10px"><b>Cómo funciona la escala:</b> con los 10 agujeros grandes tapados suena la nota base de tu ocarina. Cada agujero que destapás, en orden, sube un paso de la escala: primero los dedos de la mano derecha (de meñique a índice), después los de la izquierda (de meñique a índice) y al final los pulgares. Si además tapás los dos subagujeros, sale una nota más grave.</p>
-      <label class="help" style="display:grid;gap:4px;font-weight:700;color:var(--ink)">Tonalidad de tu ocarina
-        <select id="keySel"><option value="0">Do alto (C)</option><option value="2">Re (D)</option><option value="-3">La (A)</option><option value="-5">Sol (G)</option><option value="-7">Fa (F)</option></select></label>
-      <p class="help" style="margin-top:6px">Suele estar grabada en la ocarina o en su caja. La digitación es la misma en todas: solo cambian los nombres de las notas y cómo suenan.</p>
+      <p style="margin:0 0 10px"><b>Cómo funciona la escala:</b> esta ocarina está en <b>Do alto</b>. Con los 10 agujeros grandes tapados suena Do. Para subir, destapá la mano derecha de meñique a índice (Re, Mi, Fa, Sol). Después, con el <b>meñique izquierdo siempre tapado</b>, destapá anular, medio e índice izquierdos (La, Si, Do'). Al final soltá el pulgar izquierdo (Re') y el derecho (Mi'). Para Fa', destapá todo. Si además tapás los dos subagujeros, sale La grave.</p>
+      <p style="margin:0 0 10px"><b>¿Por qué el meñique izquierdo no sigue el orden?</b> En una ocarina no importa qué agujero destapás sino cuánta superficie abierta hay en total. Cada agujero tiene su tamaño. El del meñique izquierdo es chico y sube solo medio tono: desde Sol te da Sol#, y desde La, Si♭. Por eso se deja tapado y se usa para las notas alteradas.</p>
     </div>
     <div class="panel">
       <h2>Cómo hacerla sonar</h2>
@@ -318,11 +341,13 @@ const BASE=[
  {id:'E5',m:76,fg:open(7,6)},
  {id:'F5',m:77,fg:open(7,6,5)},
  {id:'G5',m:79,fg:open(7,6,5,4)},
- {id:'A5',m:81,fg:open(7,6,5,4,3)},
- {id:'B5',m:83,fg:open(7,6,5,4,3,2)},
- {id:'C6',m:84,fg:open(7,6,5,4,3,2,1)},
- {id:'D6',m:86,fg:open(7,6,5,4,3,2,1,0)},
- {id:'E6',m:88,fg:open(7,6,5,4,3,2,1,0,8)},
+/* Desde La, el meñique izquierdo (L4) queda tapado: es un agujero chico que sube solo medio tono
+   (se usa para Sol#/Sib). Se destapan anular, medio e índice izquierdos, después pulgar izquierdo y derecho. */
+ {id:'A5',m:81,fg:open(7,6,5,4,2)},
+ {id:'B5',m:83,fg:open(7,6,5,4,2,1)},
+ {id:'C6',m:84,fg:open(7,6,5,4,2,1,0)},
+ {id:'D6',m:86,fg:open(7,6,5,4,2,1,0,8)},
+ {id:'E6',m:88,fg:open(7,6,5,4,2,1,0,8,9)},
  {id:'F6',m:89,fg:open(7,6,5,4,3,2,1,0,8,9)}];
 /* Migración: antes BASE estaba escrita en Re. Se traducen los id y la tonalidad guardados. */
 if(store.get('oc12-base','D')!=='C'){
@@ -332,7 +357,7 @@ if(store.get('oc12-base','D')!=='C'){
   const k=store.get('oc12-key',null);if(k!==null)store.set('oc12-key',(+k||0)+2);
   store.set('oc12-base','C');
 }
-let keyOff=+store.get('oc12-key',0)||0;
+const keyOff=0; // la app es para ocarina en Do alto
 const SOL=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
 const NOTES=BASE.map(n=>({...n,fg:n.fg.slice()}));
 const byId=Object.fromEntries(NOTES.map(n=>[n.id,n]));
@@ -343,10 +368,10 @@ const GAME={'a':'D5','▼':'F5','v':'F5','↓':'F5','▶':'A5','>':'A5','→':'A
 
 const FX={rain:'Lluvia',sun:'Amanecer',night:'Noche estrellada',wind:'Viento',leaves:'Hojas del bosque',fire:'Brasas',sparkle:'Destellos',hearts:'Corazones',pulse:'Agrandar y achicar',water:'Agua',sand:'Desierto'};
 const DEMO=[
- {name:'Zelda\'s Lullaby',d:1,fx:'hearts',n:'B5 D6 A5 B5 D6 A5'},
+ {name:'Zelda\'s Lullaby',d:1,fx:'hearts',n:'E5 G5 D5 E5 G5 D5'},
  {name:'Epona\'s Song',d:3,fx:'wind',n:'D6 B5 A5 D6 B5 A5'},
  {name:'Saria\'s Song',d:3,fx:'leaves',n:'F5 A5 B5 F5 A5 B5'},
- {name:'Sun\'s Song',d:1,fx:'sun',n:'A5 F5 D6 A5 F5 D6'},
+ {name:'Sun\'s Song',d:1,fx:'sun',n:'E5 C5 A5 E5 C5 A5'},
  {name:'Song of Time',d:1,fx:'pulse',n:'A5 D5 F5 A5 D5 F5'},
  {name:'Song of Storms',d:3,fx:'rain',n:'D5 F5 D6 D5 F5 D6'},
  {name:'Minuet of Forest',d:5,fx:'leaves',n:'D5 D6 B5 A5 B5 A5'},
@@ -359,12 +384,16 @@ const DEMO=[
 let mine=store.get('oc12-songs',[]).filter(s=>s&&Array.isArray(s.notes)&&s.notes.every(n=>byId[n]));
 const allSongs=()=>[...DEMO,...mine].sort((a,b)=>a.d-b.d||a.notes.length-b.notes.length);
 
-/* ---------- Ocarina SVG (12 agujeros, como la foto) ---------- */
-const HOLES=[
+/* ---------- Ocarina SVG (12 agujeros) ----------
+   Vista desde quien la toca, como las tablas de digitación: boquilla y mano izquierda a la izquierda,
+   punta y mano derecha a la derecha. Las coordenadas de abajo son las del dibujo original y se espejan con MX. */
+const MX=x=>320-x;
+const HOLES0=[
  {x:276,y:152,r:12,l:'Í',lx:276,ly:177},{x:232,y:150,r:13,l:'M',lx:232,ly:176},{x:196,y:162,r:11,l:'A',lx:196,ly:186},{x:160,y:178,r:10,l:'Me',lx:139,ly:183},
  {x:146,y:127,r:10,l:'Í',lx:146,ly:110},{x:108,y:143,r:8,l:'M',lx:108,ly:128},{x:70,y:146,r:9,l:'A',lx:70,ly:168},{x:37,y:139,r:6,l:'Me',lx:37,ly:157},
  {x:190,y:232,r:10},{x:130,y:232,r:10},
  {x:232,y:130,r:5},{x:112,y:160,r:5}];
+const HOLES=HOLES0.map(H=>({...H,x:MX(H.x),...(H.l?{lx:MX(H.lx)}:{})}));
 function ocSVG(fg){
   const hole=(H,s,i)=>{
     const {x,y,r}=H;let h='';
@@ -377,7 +406,7 @@ function ocSVG(fg){
     return h;
   };
   const BODY='M10 141 C40 110 130 84 220 80 C280 78 312 110 310 148 C308 186 270 202 210 200 C130 198 50 178 10 141Z';
-  let h=`<ellipse cx="165" cy="206" rx="140" ry="10" fill="url(#ocShadow)"/>
+  let h=`<g transform="matrix(-1 0 0 1 320 0)"><ellipse cx="165" cy="206" rx="140" ry="10" fill="url(#ocShadow)"/>
   <rect x="190" y="37" width="46" height="45" rx="10" fill="url(#ocBody)" stroke="#0d2766" stroke-width="2"/>
   <rect x="190" y="37" width="46" height="45" rx="10" fill="url(#ocShine)" pointer-events="none"/>
   <rect x="188" y="54" width="50" height="16" rx="3" fill="url(#ocGold)" stroke="#8a640f"/>
@@ -385,14 +414,14 @@ function ocSVG(fg){
   <path d="${BODY}" fill="url(#ocBody)" stroke="#0d2766" stroke-width="3"/>
   <path d="${BODY}" fill="url(#ocShine)" pointer-events="none"/>
   <path d="M40 124 C100 98 170 88 250 92" stroke="#cfe0ff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>
-  <path d="M60 120 C110 102 160 95 215 95" stroke="#ffffff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
-  <text x="80" y="196" fill="#a7b7b2" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">MANO DERECHA</text>
-  <text x="262" y="214" fill="#a7b7b2" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">MANO IZQUIERDA</text>`;
+  <path d="M60 120 C110 102 160 95 215 95" stroke="#ffffff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/></g>
+  <text x="${MX(80)}" y="196" fill="#a7b7b2" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">MANO DERECHA</text>
+  <text x="${MX(262)}" y="214" fill="#a7b7b2" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">MANO IZQUIERDA</text>`;
   HOLES.slice(0,8).forEach((H,i)=>h+=hole(H,fg[i],i));
   h+=hole(HOLES[10],fg[10],10)+hole(HOLES[11],fg[11],11);
   h+=`<path d="M100 232 C118 216 202 216 220 232 C202 248 118 248 100 232Z" fill="url(#ocBody)" stroke="#123480" stroke-width="2"/>`;
   h+=hole(HOLES[9],fg[9],9)+hole(HOLES[8],fg[8],8);
-  h+=`<text x="94" y="236" fill="#b9c9c2" font-size="11" text-anchor="end">pulgar der.</text><text x="226" y="236" fill="#b9c9c2" font-size="11">pulgar izq.</text><text x="160" y="259" fill="#8fa9a2" font-size="10" text-anchor="middle">atrás</text>`;
+  h+=`<text x="94" y="236" fill="#b9c9c2" font-size="11" text-anchor="end">pulgar izq.</text><text x="226" y="236" fill="#b9c9c2" font-size="11">pulgar der.</text><text x="160" y="259" fill="#8fa9a2" font-size="10" text-anchor="middle">atrás</text>`;
   return h;
 }
 
@@ -488,14 +517,25 @@ function renderLesson(){
   $('#lSub').textContent=end?'Tocala de nuevo o probala en «Tocar»':`Nota ${li+1} de ${L.notes.length}`;
   $('#lOc').innerHTML=ocSVG(n.fg);
   $('#lSeq').innerHTML=L.notes.map((x,i)=>`<span class="chip ${i<li?'ok':i===li?'cur':''}" data-i="${i}">${esc(label(x))}</span>`).join('');markKeys();
+  if(lView==='sheet')renderSheet();
   $('#lPractice').classList.toggle('gold',practice);$('#lPractice').textContent=practice?'Practicando…':'Practicar tocando';
-  $('#lMode').textContent=micOn?'Micrófono activo: tocá en tu ocarina la nota marcada y la lección avanza sola.':practice?'Tocá en pantalla (o con el teclado) la nota marcada en dorado.':'Mirá el diagrama, tocá la nota en tu ocarina y avanzá con «Siguiente». Activá el micrófono para que avance solo.';
+  $('#lMode').textContent=micOn?'Micrófono activo: tocá en tu ocarina la nota marcada y la lección avanza sola.':practice?'Tocá en pantalla (o con el teclado) la nota marcada en dorado.':(lView==='sheet'?'Tocá una tarjeta para escuchar esa nota. Activá el micrófono para que la lección avance sola.':'Mirá el diagrama, tocá la nota en tu ocarina y avanzá con «Siguiente». Activá el micrófono para que avance solo.');
 }
+/* Vista de la lección: «step» (una nota grande) o «sheet» (toda la canción con su digitación) */
+let lView=store.get('oc12-lview','step')==='sheet'?'sheet':'step',sheetLi=-1;
+function setLView(v){lView=v;store.set('oc12-lview',v);$('#lessonBox').classList.toggle('sheet-mode',v==='sheet');
+  document.querySelectorAll('#lView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));sheetLi=-1;renderLesson()}
+function renderSheet(){
+  $('#lSheet').innerHTML=L.notes.map((x,i)=>{const n=byId[x];return `<button class="scard${i<li?' ok':i===li?' sel':''}" data-i="${i}" aria-label="Nota ${i+1}: ${esc(n.es)}"><small>${i+1}</small><svg viewBox="0 0 320 262" aria-hidden="true">${ocSVG(n.fg)}</svg><b>${esc(n.es)}</b></button>`}).join('');
+  if(li!==sheetLi){sheetLi=li;const c=$('#lSheet .sel');if(c&&$('#v-leccion').classList.contains('on')){const r=c.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight)c.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})}}
+}
+$('#lView').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==lView)setLView(b.dataset.v)});
+$('#lSheet').addEventListener('click',e=>{const c=e.target.closest('.scard');if(c){li=+c.dataset.i;renderLesson();blip(byId[L.notes[li]].f,350)}});
 function done(){renderLesson();setTimeout(()=>{jingle();toast('✦ '+L.name+' ✦');runFx(L.fx)},300)}
 function lessonInput(id,force){
   if(!L||!(practice||micOn||force)||li>=L.notes.length)return;
   if(id===L.notes[li]){li++;li>=L.notes.length?done():renderLesson()}
-  else{const c=$('#lSeq .cur');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}$('#lSub').textContent=`Esa fue ${byId[id].es}. Buscá ${label(L.notes[li])}.`}
+  else{const c=$(lView==='sheet'?'#lSheet .sel':'#lSeq .cur');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}$('#lSub').textContent=`Esa fue ${byId[id].es}. Buscá ${label(L.notes[li])}.`}
 }
 bindKeys($('#lKeys'),id=>lessonInput(id,true));
 $('#lSeq').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){li=+c.dataset.i;renderLesson();blip(byId[L.notes[li]].f,350)}});
@@ -513,8 +553,6 @@ function renderChart(){$('#chart').innerHTML=NOTES.map(n=>`<div class="ncard" da
 $('#chart').addEventListener('click',e=>{
   const p=e.target.closest('[data-play]');if(p)blip(byId[p.dataset.play].f,600);
 });
-$('#keySel').value=String(keyOff);
-$('#keySel').onchange=e=>{keyOff=+e.target.value;store.set('oc12-key',keyOff);applyKey();refreshAll()};
 function refreshAll(){renderChart();showPlay(shown);renderLesson();renderTrail();renderMine();keyEls.forEach(el=>el.innerHTML=keysHTML());markKeys();mapHelp()}
 
 /* ---------- Parsing ---------- */
@@ -573,11 +611,15 @@ $('#copyB').onclick=async()=>{try{await navigator.clipboard.writeText($('#backup
 $('#importB').onclick=()=>{try{const arr=JSON.parse($('#backup').value);if(!Array.isArray(arr))throw 0;const ok=arr.filter(s=>s&&typeof s.name==='string'&&Array.isArray(s.notes)&&s.notes.every(n=>byId[n])).map(s=>({id:uid(),name:String(s.name).slice(0,60),d:Math.min(5,Math.max(1,+s.d||1)),fx:FX[s.fx]?s.fx:'sparkle',notes:s.notes}));const names=new Set(ok.map(s=>s.name));mine=mine.filter(s=>!names.has(s.name)).concat(ok);saveMine();$('#bMsg').textContent=`Importé ${ok.length} canciones.`}catch(e){$('#bMsg').textContent='El texto no tiene el formato esperado.'}};
 
 /* ---------- Pitch ---------- */
+/* Exigencia del micrófono. cents: cuánto puede estar desafinada una nota y contar igual.
+   frames: cuadros seguidos iguales para aceptarla. rms: volumen mínimo. clar: qué tan limpio tiene que ser el sonido (0–1). */
+const TOL={strict:{cents:25,frames:5,rms:.015,clar:.85},normal:{cents:45,frames:4,rms:.015,clar:.8},easy:{cents:70,frames:3,rms:.01,clar:.72},loose:{cents:110,frames:3,rms:.007,clar:.65}};
+let tolKey=store.get('oc12-tol','easy');if(!TOL[tolKey])tolKey='easy';
 function pitch(buf,sr){
-  let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<.015)return 0;
+  const T=TOL[tolKey];let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<T.rms)return 0;
   const minL=Math.floor(sr/1800),maxL=Math.ceil(sr/220),N=buf.length-maxL,c=new Float32Array(maxL+2);
   for(let l=minL;l<=maxL+1;l++){let s=0,e1=0,e2=0;for(let i=0;i<N;i++){s+=buf[i]*buf[i+l];e1+=buf[i]*buf[i];e2+=buf[i+l]*buf[i+l]}c[l]=s/Math.sqrt(e1*e2||1)}
-  let bl=0;for(let l=minL+1;l<=maxL;l++){if(c[l]>.8&&c[l]>=c[l-1]&&c[l]>=c[l+1]){bl=l;break}}
+  let bl=0;for(let l=minL+1;l<=maxL;l++){if(c[l]>T.clar&&c[l]>=c[l-1]&&c[l]>=c[l+1]){bl=l;break}}
   if(!bl)return 0;const a=c[bl-1],b=c[bl],d=c[bl+1];return sr/(bl+(a-d)/(2*(a-2*b+d)||1));
 }
 function nearestC(f){
@@ -603,9 +645,9 @@ async function micStart(){
       silent=0;const r=nearestC(f);
       $('#mNote').textContent=byId[r.id].es;$('#mNeedle').style.left=(50+Math.max(-50,Math.min(50,r.cents)))+'%';
       $('#cents').textContent=Math.abs(r.cents)<=12?'afinado ✓':r.cents>0?`+${r.cents} ¢ alto`:`${r.cents} ¢ bajo`;
-      if(Math.abs(r.cents)>45)return;
+      if(Math.abs(r.cents)>TOL[tolKey].cents)return;
       if(r.id===cand)candN++;else{cand=r.id;candN=1}
-      if(candN===4&&r.id!==lastReg){lastReg=r.id;onMicNote(r.id)}
+      if(candN===TOL[tolKey].frames&&r.id!==lastReg){lastReg=r.id;onMicNote(r.id)}
     };tick();
   }catch(e){micStatus(e&&e.name==='NotAllowedError'?'El micrófono está bloqueado. Si estás en la versión publicada, habilitalo desde el candado de la barra de direcciones.':'No pude abrir el micrófono. Revisá que la página esté en https:// y que ninguna otra app lo esté usando.')}
 }
@@ -619,6 +661,8 @@ function onMicNote(id){
   }
   playNote(id);
 }
+$('#tolSel').value=tolKey;
+$('#tolSel').onchange=e=>{tolKey=e.target.value;store.set('oc12-tol',tolKey);cand=null;candN=0};
 $('#micBtn').onclick=()=>{if(micOn){micStop();store.set('oc12-mic',false)}else{store.set('oc12-mic',true);micStart()}};
 /* Si el micrófono quedó prendido la última vez y el navegador ya tiene el permiso, se vuelve a activar solo. */
 if(store.get('oc12-mic',false)&&navigator.permissions&&navigator.permissions.query){
@@ -679,7 +723,7 @@ function loop(now){
   cx.globalAlpha=1;raf=requestAnimationFrame(loop);
 }
 
-mapHelp();renderSongs();renderMine();renderChart();showPlay('C5');show(location.hash.slice(1)||'tocar');
+setLView(lView);mapHelp();renderSongs();renderMine();renderChart();showPlay('C5');show(location.hash.slice(1)||'tocar');
 }
 </script>
 </body>

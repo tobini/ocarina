@@ -67,6 +67,19 @@ nav button[aria-selected=true]::before{content:"";position:absolute;left:50%;top
 #micMsg{font-size:14px;color:var(--mute)}
 .tol{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .tol select{padding:6px 10px}
+/* En mobile la barra del micrófono se puede plegar: queda una sola línea con el estado */
+#micToggle{display:none}
+@media(max-width:700px){
+  #micbar .wrap{gap:10px;padding-block:6px}
+  #micToggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:transparent;border-color:transparent;padding:0 4px;font-weight:600}
+  #micToggle .sum{display:flex;align-items:center;gap:8px;color:var(--mute)}
+  #micToggle .sum b{font-family:var(--title);color:var(--ink);font-size:18px}
+  #micToggle .dot2{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+  #micbar.live #micToggle .dot2{background:var(--red);box-shadow:0 0 8px var(--red)}
+  #micToggle .chev{transition:transform .2s;color:var(--mute)}
+  #micbar:not(.folded) #micToggle .chev{transform:rotate(180deg)}
+  #micbar.folded #micBtn,#micbar.folded .tuner,#micbar.folded .tol,#micbar.folded #micMsg{display:none!important}
+}
 </style>
 <header><div class="wrap">
   <span class="rule" aria-hidden="true"></span>
@@ -75,6 +88,7 @@ nav button[aria-selected=true]::before{content:"";position:absolute;left:50%;top
 </div></header>
 <nav role="tablist" id="tabs"></nav>
 <div id="micbar"><div class="wrap">
+  <button id="micToggle" aria-expanded="true" aria-controls="micbar"><span class="sum"><i class="dot2" aria-hidden="true"></i><span id="micSum">Micrófono apagado</span></span><span class="chev" aria-hidden="true">▾</span></button>
   <button id="micBtn" class="gold" aria-pressed="false">🎤 Escuchar mi ocarina</button>
   <div class="tuner" id="tuner" hidden><b id="mNote">–</b><div class="meter" aria-hidden="true"><i id="mNeedle"></i></div><span id="cents">esperando…</span></div>
   <label class="tol">Exigencia<select id="tolSel"><option value="strict">Estricta</option><option value="normal">Normal</option><option value="easy">Flexible</option><option value="loose">Muy flexible</option></select></label>
@@ -638,12 +652,12 @@ async function micStart(){
   try{
     const a=ctx();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);micBuf=new Float32Array(an.fftSize);
-    micOn=true;$('#micBtn').classList.add('on');$('#micBtn').setAttribute('aria-pressed','true');$('#micBtn').textContent='■ Detener micrófono';$('#tuner').hidden=false;micStatus(a.state==='suspended'?'Micrófono listo: tocá cualquier parte de la página para empezar a escuchar.':'');renderLesson();
+    micOn=true;$('#micbar').classList.add('live');$('#micSum').textContent='Escuchando…';$('#micBtn').classList.add('on');$('#micBtn').setAttribute('aria-pressed','true');$('#micBtn').textContent='■ Detener micrófono';$('#tuner').hidden=false;micStatus(a.state==='suspended'?'Micrófono listo: tocá cualquier parte de la página para empezar a escuchar.':'');renderLesson();
     const tick=()=>{if(!micOn)return;micRaf=requestAnimationFrame(tick);an.getFloatTimeDomainData(micBuf);
       const f=performance.now()<quietUntil?0:pitch(micBuf,ac.sampleRate);
       if(!f){if(++silent>3){cand=null;candN=0;lastReg=null;$('#cents').textContent='…';$('#mNeedle').style.left='50%'}return}
       silent=0;const r=nearestC(f);
-      $('#mNote').textContent=byId[r.id].es;$('#mNeedle').style.left=(50+Math.max(-50,Math.min(50,r.cents)))+'%';
+      $('#mNote').textContent=byId[r.id].es;$('#micSum').innerHTML='Escuchando · <b>'+esc(byId[r.id].es)+'</b>';$('#mNeedle').style.left=(50+Math.max(-50,Math.min(50,r.cents)))+'%';
       $('#cents').textContent=Math.abs(r.cents)<=12?'afinado ✓':r.cents>0?`+${r.cents} ¢ alto`:`${r.cents} ¢ bajo`;
       if(Math.abs(r.cents)>TOL[tolKey].cents)return;
       if(r.id===cand)candN++;else{cand=r.id;candN=1}
@@ -651,7 +665,7 @@ async function micStart(){
     };tick();
   }catch(e){micStatus(e&&e.name==='NotAllowedError'?'El micrófono está bloqueado. Si estás en la versión publicada, habilitalo desde el candado de la barra de direcciones.':'No pude abrir el micrófono. Revisá que la página esté en https:// y que ninguna otra app lo esté usando.')}
 }
-function micStop(){micOn=false;cancelAnimationFrame(micRaf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#micBtn').classList.remove('on');$('#micBtn').setAttribute('aria-pressed','false');$('#micBtn').textContent='🎤 Escuchar mi ocarina';$('#tuner').hidden=true;micStatus('Activalo y tocá tu ocarina: la app reconoce las notas y las canciones.');renderLesson()}
+function micStop(){micOn=false;$('#micbar').classList.remove('live');$('#micSum').textContent='Micrófono apagado';cancelAnimationFrame(micRaf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#micBtn').classList.remove('on');$('#micBtn').setAttribute('aria-pressed','false');$('#micBtn').textContent='🎤 Escuchar mi ocarina';$('#tuner').hidden=true;micStatus('Activalo y tocá tu ocarina: la app reconoce las notas y las canciones.');renderLesson()}
 /* Escucha en todas las pestañas: cada nota pasa por el reconocimiento de canciones,
    sin cambiar de pestaña. En la lección, además, avanza el paso a paso. */
 function onMicNote(id){
@@ -661,6 +675,10 @@ function onMicNote(id){
   }
   playNote(id);
 }
+/* Plegar la barra del micrófono (solo se ve en mobile) */
+function setFold(f){$('#micbar').classList.toggle('folded',f);$('#micToggle').setAttribute('aria-expanded',String(!f));$('#micToggle').setAttribute('aria-label',f?'Mostrar controles del micrófono':'Ocultar controles del micrófono');store.set('oc12-micfold',f)}
+setFold(store.get('oc12-micfold',false));
+$('#micToggle').onclick=()=>setFold(!$('#micbar').classList.contains('folded'));
 $('#tolSel').value=tolKey;
 $('#tolSel').onchange=e=>{tolKey=e.target.value;store.set('oc12-tol',tolKey);cand=null;candN=0};
 $('#micBtn').onclick=()=>{if(micOn){micStop();store.set('oc12-mic',false)}else{store.set('oc12-mic',true);micStart()}};

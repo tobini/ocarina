@@ -27,7 +27,7 @@ Interfaz y textos en **español rioplatense** (voseo: «tocá», «elegí»).
   - `DEMO`: canciones de la app, siempre visibles. Ni en la lista ni en la lección se muestra el nombre del efecto. En «Lección», ◀ y ▶ pasan a la canción anterior o a la siguiente.
   - `mine`: las del usuario, en `localStorage` (`oc12-songs`). Se cargan a mano, pegando una lista (`#bulkForm`) o importando JSON.
   - `autoDiff()` estima la dificultad de las canciones pegadas en lista.
-- Claves de `localStorage`: `oc12-songs`, `oc12-lview` (vista de la lección: `step` o `sheet`), `oc12-tol` (exigencia del micrófono), `oc12-mic` (si el micrófono quedó prendido, se reactiva solo al cargar cuando el permiso ya está concedido), `oc12-base` (marca `'C'` cuando ya se migraron los datos guardados con los `id` viejos en Re). `oc12-key`, `oc12-fg` y `oc12-demo` quedaron sin uso. Si cambia el formato, migrar lo guardado: no romper datos existentes.
+- Claves de `localStorage`: `oc12-songs`, `oc12-lview` (vista de la lección: `step` o `sheet`), `oc12-tol` (exigencia del micrófono), `oc12-micfold` (barra del micrófono plegada en mobile), `oc12-mic` (si el micrófono quedó prendido, se reactiva solo al cargar cuando el permiso ya está concedido), `oc12-base` (marca `'C'` cuando ya se migraron los datos guardados con los `id` viejos en Re). `oc12-key`, `oc12-fg` y `oc12-demo` quedaron sin uso. Si cambia el formato, migrar lo guardado: no romper datos existentes.
 
 ## Partes principales
 

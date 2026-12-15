@@ -368,16 +368,16 @@ const GAME={'a':'D5','▼':'F5','v':'F5','↓':'F5','▶':'A5','>':'A5','→':'A
 
 const FX={rain:'Lluvia',sun:'Amanecer',night:'Noche estrellada',wind:'Viento',leaves:'Hojas del bosque',fire:'Brasas',sparkle:'Destellos',hearts:'Corazones',pulse:'Agrandar y achicar',water:'Agua',sand:'Desierto'};
 const DEMO=[
- {name:'Zelda\'s Lullaby',d:1,fx:'hearts',n:'E5 G5 D5 E5 G5 D5'},
+ {name:'Zelda\'s Lullaby',d:3,fx:'hearts',n:'E5 G5 D5 E5 G5 D5'},
  {name:'Epona\'s Song',d:3,fx:'wind',n:'D6 B5 A5 D6 B5 A5'},
- {name:'Saria\'s Song',d:3,fx:'leaves',n:'F5 A5 B5 F5 A5 B5'},
- {name:'Sun\'s Song',d:1,fx:'sun',n:'E5 C5 A5 E5 C5 A5'},
+ {name:'Saria\'s Song',d:1,fx:'leaves',n:'F5 A5 B5 F5 A5 B5'},
+ {name:'Sun\'s Song',d:3,fx:'sun',n:'E5 C5 A5 E5 C5 A5'},
  {name:'Song of Time',d:1,fx:'pulse',n:'A5 D5 F5 A5 D5 F5'},
- {name:'Song of Storms',d:3,fx:'rain',n:'D5 F5 D6 D5 F5 D6'},
- {name:'Minuet of Forest',d:5,fx:'leaves',n:'D5 D6 B5 A5 B5 A5'},
- {name:'Bolero of Fire',d:5,fx:'fire',n:'F5 D5 F5 D5 A5 F5 A5 F5'},
- {name:'Serenade of Water',d:3,fx:'water',n:'D5 F5 A5 A5 B5'},
- {name:'Requiem of Spirit',d:5,fx:'sand',n:'D5 F5 D5 A5 F5 D5'},
+ {name:'Song of Storms',d:5,fx:'rain',n:'D5 F5 D6 D5 F5 D6'},
+ {name:'Minuet of Forest',d:3,fx:'leaves',n:'D5 D6 B5 A5 B5 A5'},
+ {name:'Bolero of Fire',d:3,fx:'fire',n:'F5 D5 F5 D5 A5 F5 A5 F5'},
+ {name:'Serenade of Water',d:1,fx:'water',n:'D5 F5 A5 A5 B5'},
+ {name:'Requiem of Spirit',d:3,fx:'sand',n:'D5 F5 D5 A5 F5 D5'},
  {name:'Nocturne of Shadow',d:5,fx:'night',n:'B5 A5 A5 D5 B5 A5 F5'},
  {name:'Prelude of Light',d:3,fx:'sparkle',n:'D6 A5 D6 A5 B5 D6'}
 ].map((s,i)=>({...s,id:'demo'+i,notes:s.n.split(' '),demo:true}));
